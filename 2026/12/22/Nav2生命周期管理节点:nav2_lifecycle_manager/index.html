@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>Nav2生命周期管理节点:nav2_lifecycle_manager | HuangChunxiang&#39;s Blog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="1.背景介绍下面是官方给的一个时序图，展示了nav2_lifecycle_manager用户通过Nav2在RViz上的相关按钮插件启动节点的过程：从示意图中，我们可以发现：  在配置和激活阶段，节点都是按照固定的顺序执行的； 需要所有节点完成配置操作后，激活操作才开始执行；  官方还给了一个有关于nav2_lifecycle_manager的框架示意图：其大概意思就是：  nav2_lifecyc">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Nav2生命周期管理节点:nav2_lifecycle_manager">
+<meta property="og:url" content="http://example.com/2026/12/22/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/index.html">
+<meta property="og:site_name" content="HuangChunxiang&#39;s Blog">
+<meta property="og:description" content="1.背景介绍下面是官方给的一个时序图，展示了nav2_lifecycle_manager用户通过Nav2在RViz上的相关按钮插件启动节点的过程：从示意图中，我们可以发现：  在配置和激活阶段，节点都是按照固定的顺序执行的； 需要所有节点完成配置操作后，激活操作才开始执行；  官方还给了一个有关于nav2_lifecycle_manager的框架示意图：其大概意思就是：  nav2_lifecyc">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="http://example.com/images/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/LifecycleManager_0.png">
+<meta property="og:image" content="http://example.com/images/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/LifecycleManager_1.png">
+<meta property="og:image" content="http://example.com/images/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/LifecycleManager_2.png">
+<meta property="article:published_time" content="2026-12-22T06:55:55.577Z">
+<meta property="article:modified_time" content="2026-12-22T07:03:44.821Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/images/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/LifecycleManager_0.png">
+  
+    <link rel="alternate" href="/atom.xml" title="HuangChunxiang's Blog" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">HuangChunxiang&#39;s Blog</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Search"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Search"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://example.com"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-Nav2生命周期管理节点:nav2_lifecycle_manager" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/22/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/" class="article-date">
+  <time class="dt-published" datetime="2026-12-22T06:55:55.577Z" itemprop="datePublished">2026-12-22</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      Nav2生命周期管理节点:nav2_lifecycle_manager
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h1 id="1-背景介绍"><a href="#1-背景介绍" class="headerlink" title="1.背景介绍"></a>1.背景介绍</h1><p>下面是官方给的一个时序图，展示了<code>nav2_lifecycle_manager</code>用户通过Nav2在RViz上的相关按钮插件启动节点的过程：<br><img src="/../images/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/LifecycleManager_0.png" alt="LifecycleManager_0"><br>从示意图中，我们可以发现：</p>
+<ol>
+<li>在配置和激活阶段，节点都是按照固定的顺序执行的；</li>
+<li>需要所有节点完成配置操作后，激活操作才开始执行；</li>
+</ol>
+<p>官方还给了一个有关于<code>nav2_lifecycle_manager</code>的框架示意图：<br><img src="/../images/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/LifecycleManager_1.png" alt="LifecycleManager_1"><br>其大概意思就是：</p>
+<ol>
+<li><code>nav2_lifecycle_manager</code>提供了用于更改生命周期节点状态的统一服务接口（图示最右侧的service）;</li>
+<li><code>nav2_lifecycle_manager</code>和具体的生命周期节点之间通过Lifecycle的服务端和客户端的标准通信机制实现；</li>
+</ol>
+<p>官方的框架示意图对于简单了解<code>nav2_lifecycle_manager</code>功能是没有问题，但为了更好理解<code>nav2_lifecycle_manager</code>，我绘制了一个较为详细的框架示意图：<br><img src="/../images/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/LifecycleManager_2.png" alt="LifecycleManager_2"></p>
+<p>接下来我们结合上面的示意图来深入分析<code>nav2_lifecycle_manager</code>。</p>
+<h2 id="2-LifecycleManager-服务端"><a href="#2-LifecycleManager-服务端" class="headerlink" title="2.LifecycleManager 服务端"></a>2.LifecycleManager 服务端</h2><p>这是一个独立可执行节点，继承自标准的<code>rclcpp::Node</code>。它维护<code>node_names</code>列表，提供按正序激活、逆序关闭所有导航节点的处理逻辑，并对外提供了针对生命周期节点的统一控制服务和查询服务。结合代码分析，LifecycleManager 服务端完成了下面两个工作：</p>
+<h3 id="2-1-创建两个核心的ROS2服务"><a href="#2-1-创建两个核心的ROS2服务" class="headerlink" title="2.1.创建两个核心的ROS2服务"></a>2.1.创建两个核心的ROS2服务</h3><ol>
+<li><strong>总控指令服务</strong><code>~/manage_nodes</code> ：服务定义了 STARTUP(启动)、PAUSE(暂停)、RESUME(恢复)、RESET(重启)、SHUTDOWN(关闭) 等请求枚举指令，可通过这些指令对<code>LifecycleManager</code>所有被管理的节点进行统一、有序的操作。</li>
+<li><strong>状态查询服务</strong> <code>~/is_active</code>：用于查询当前被管理的所有节点是否已经全部进入 Active 状态 。外部的业务节点在启动后，通常会循环调用<code>~/is_active</code>服务，指导收到<code>success == true</code>后，才开始正式下发导航任务；当人物异常终端场景，调度系统也可以通过调用<code>~/is_active</code>服务确认是“路径规划失败”还是“底层导航节点出现崩溃掉线”。<blockquote>
+<p>注：除了 ~&#x2F;is_active 服务外，LifecycleManager 还会同时发布一个同名的 ~&#x2F;is_active (std_msgs&#x2F;msg&#x2F;Bool) 话题，方便习惯用话题订阅的节点实时监听状态变化。</p>
+</blockquote>
+</li>
+</ol>
+<h3 id="2-2-为每个被管理节点单独实例化一个生命周期客户端对象LifecycleServiceClient"><a href="#2-2-为每个被管理节点单独实例化一个生命周期客户端对象LifecycleServiceClient" class="headerlink" title="2.2.为每个被管理节点单独实例化一个生命周期客户端对象LifecycleServiceClient"></a>2.2.为每个被管理节点单独实例化一个生命周期客户端对象<code>LifecycleServiceClient</code></h3><p>LifecycleManager 服务端会根据被管理<code>node_names</code>列表，为每一个被管理节点单独实例化一个<code>LifecycleServiceClient</code>生命周期客户端对象。该对象可以按照ROS2官方标准接口包（即接口<code>~/ChangeState</code>和<code>~/GetState</code>）实现和对应的生命周期节点进行通信，最终实现LifecycleManager 服务端控制具体被管理节点的目的。<br>Nav2中的大部分节点都继承了Nav2内部封装的<code>nav2::LifecycleNode</code>基类，确保了这些节点按照生命周期管理模式运行时，能够被LifecycleManager的生命周期客户端控制。当然，即便节点是继承的原生的<code>rclcpp_lifecycle::LifecycleNode</code>，上述的控制也是可行的。</p>
+<h2 id="3-LifecycleManager-客户端"><a href="#3-LifecycleManager-客户端" class="headerlink" title="3.LifecycleManager 客户端"></a>3.LifecycleManager 客户端</h2><p>一个和LifecycleManager服务端配套的客户端，一般以动态链接库的方式提供给第三方模块。主要核心功能：</p>
+<ol>
+<li>全栈状态调度：调用LifecycleManager服务端提供的<code>~/manage_nodes</code>服务中的各类枚举指令，实现其业务目的；</li>
+<li>全局激活状态查询：调用LifecycleManager服务端提供的<code>~/is_active</code>查询服务，以实现其业务目的；</li>
+</ol>
+<p>使用场景：外部控制程序，如RViz导航面板、用户的业务调度节点。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://example.com/2026/12/22/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/" data-id="cmxycytv2000091nje5kt0pty" data-title="Nav2生命周期管理节点:nav2_lifecycle_manager" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/2026/12/22/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">Nav2的启动流程</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+
+  
+    
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archives</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/">Nav2生命周期管理节点:nav2_lifecycle_manager</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/">Nav2的启动流程</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/%E4%BD%BF%E7%94%A8Hexo%20+%20github%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BA%E9%9D%99%E6%80%81%E5%8D%9A%E5%AE%A2/">使用Hexo + github搭建个人静态博客</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 John Doe<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>Nav2的启动流程 | HuangChunxiang&#39;s Blog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="本文主要通过解读Nav2启动的入口文件bringup_launch.py梳理Nav2的启动流程。 1.各模块之间的关系Nav2启动的总入口为nav2_bringup包中的bringup_launch.py文件，该文件会再将用到的各子模块拉起来。一张图概括它们的关系: 2.bringup_launch.py解读2.1. launch文件支持的参数说明bringup_launch.py文件定义了一些参">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Nav2的启动流程">
+<meta property="og:url" content="http://example.com/2026/12/22/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/index.html">
+<meta property="og:site_name" content="HuangChunxiang&#39;s Blog">
+<meta property="og:description" content="本文主要通过解读Nav2启动的入口文件bringup_launch.py梳理Nav2的启动流程。 1.各模块之间的关系Nav2启动的总入口为nav2_bringup包中的bringup_launch.py文件，该文件会再将用到的各子模块拉起来。一张图概括它们的关系: 2.bringup_launch.py解读2.1. launch文件支持的参数说明bringup_launch.py文件定义了一些参">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="http://example.com/images/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/nav2_launch.png">
+<meta property="article:published_time" content="2026-12-22T06:47:36.777Z">
+<meta property="article:modified_time" content="2026-12-22T07:01:15.612Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/images/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/nav2_launch.png">
+  
+    <link rel="alternate" href="/atom.xml" title="HuangChunxiang's Blog" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">HuangChunxiang&#39;s Blog</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Search"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Search"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://example.com"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-Nav2的启动流程" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/22/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/" class="article-date">
+  <time class="dt-published" datetime="2026-12-22T06:47:36.777Z" itemprop="datePublished">2026-12-22</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      Nav2的启动流程
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>本文主要通过解读Nav2启动的入口文件<code>bringup_launch.py</code>梳理Nav2的启动流程。</p>
+<h1 id="1-各模块之间的关系"><a href="#1-各模块之间的关系" class="headerlink" title="1.各模块之间的关系"></a>1.各模块之间的关系</h1><p>Nav2启动的总入口为<code>nav2_bringup</code>包中的<code>bringup_launch.py</code>文件，该文件会再将用到的各子模块拉起来。一张图概括它们的关系:<br><img src="/../images/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/nav2_launch.png" alt="nav2_launch"></p>
+<h1 id="2-bringup-launch-py解读"><a href="#2-bringup-launch-py解读" class="headerlink" title="2.bringup_launch.py解读"></a>2.<code>bringup_launch.py</code>解读</h1><h2 id="2-1-launch文件支持的参数说明"><a href="#2-1-launch文件支持的参数说明" class="headerlink" title="2.1. launch文件支持的参数说明"></a>2.1. launch文件支持的参数说明</h2><p><code>bringup_launch.py</code>文件定义了一些参数，可供用户调用时进行配置。整理如下：</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>namespace</td>
+<td>string</td>
+<td>empty</td>
+<td>Top-level namespace <br>顶层命名空间</td>
+</tr>
+<tr>
+<td>slam</td>
+<td>bool</td>
+<td>false</td>
+<td>Whether run a SLAM <br>是否运行SLAM</td>
+</tr>
+<tr>
+<td>map</td>
+<td>string</td>
+<td>empty</td>
+<td>Full path to map yaml file to load <br>地图yaml文件的绝对路径</td>
+</tr>
+<tr>
+<td>keepout_mask</td>
+<td>string</td>
+<td>empty</td>
+<td>Full path to keepout mask yaml file to load <br>禁止通行区域yaml文件的绝对路径</td>
+</tr>
+<tr>
+<td>speed_mask</td>
+<td>string</td>
+<td>empty</td>
+<td>Full path to speed mask yaml file to load <br>速度限制区域yaml文件的绝对路径</td>
+</tr>
+<tr>
+<td>graph</td>
+<td>string</td>
+<td>empty</td>
+<td>Path to the graph file to load <br>拓扑路网（导航图）的绝对路径</td>
+</tr>
+<tr>
+<td>use_sim_time</td>
+<td>bool</td>
+<td>false</td>
+<td>Use simulation (Gazebo) clock if true<br>是否启用仿真（Gazebo）时钟</td>
+</tr>
+<tr>
+<td>params_file</td>
+<td>string</td>
+<td>nav2_params.yaml</td>
+<td>Full path to the ROS2 parameters file to use for all launched nodes <br>包含所有运行节点的ROS2参数配置文件的绝对路径</td>
+</tr>
+<tr>
+<td>autostart</td>
+<td>bool</td>
+<td>true</td>
+<td>Automatically startup the nav2 stack<br>是否自动启动nav2导航栈</td>
+</tr>
+<tr>
+<td>use_composition</td>
+<td>bool</td>
+<td>true</td>
+<td>Whether to use composed bringup <br>是否启用组件容器模式</td>
+</tr>
+<tr>
+<td>use_intra_process_comms</td>
+<td>bool</td>
+<td>true</td>
+<td>Whether to use intra process communications <br></td>
+</tr>
+<tr>
+<td>container_name</td>
+<td>string</td>
+<td>nav2_container</td>
+<td>the name of container that nodes will load in if use composition<br>组件容器名称</td>
+</tr>
+<tr>
+<td>use_respawn</td>
+<td>bool</td>
+<td>false</td>
+<td>Whether to respawn if a node crashes. Applied when composition is disabled<br>当服务节点意外崩溃推出时，是否由ROS2 Launch系统自动将其重新拉起来。与use_composition互斥，仅在非组合模式下有效。</td>
+</tr>
+<tr>
+<td>log_level</td>
+<td>string</td>
+<td>info</td>
+<td>log level <br>日志等级</td>
+</tr>
+<tr>
+<td>use_localization</td>
+<td>bool</td>
+<td>true</td>
+<td>Whether to enable localization or not <br>是否启用定位</td>
+</tr>
+<tr>
+<td>serve_static_map</td>
+<td>bool</td>
+<td>same as use_localization</td>
+<td>Whether to serve the static map <br> 是否启动map_server节点发布静态栅格地图，默认跟随use_localization的值</td>
+</tr>
+<tr>
+<td>use_keepout_zones</td>
+<td>bool</td>
+<td>true</td>
+<td>Whether to enable keepout zones or not<br>是否加载禁行区域掩码图，在代价地图中生成虚拟墙或高代价区域，禁止或限制机器人驶入特定区域</td>
+</tr>
+<tr>
+<td>use_speed_zones</td>
+<td>bool</td>
+<td>true</td>
+<td>Whether to enable speed zones or not <br>是否加载限速区域，当机器人驶入指定区域时，自动通过&#x2F;speed_limit话题下发最高速度限制</td>
+</tr>
+</tbody></table>
+<p>几个隐性参数：</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>node_names</td>
+<td>list[string]</td>
+<td>info</td>
+<td>需要管理的生命周期节点名称列表。排列顺序即为系统启动和激活的先后顺序</td>
+</tr>
+</tbody></table>
+<h2 id="2-2-各子模块的启动"><a href="#2-2-各子模块的启动" class="headerlink" title="2.2.各子模块的启动"></a>2.2.各子模块的启动</h2><p><code>bringup_launch.py</code>启动的子模块具体有：</p>
+<ol>
+<li><strong>组件容器节点：<code>component_container</code></strong></li>
+<li><strong>生命周期管理节点：<code>nav2_lifecycle_manager</code></strong></li>
+<li><strong>感知定位相关模块：<code>slam_launch.py</code>、<code>localization_launch.py</code></strong></li>
+<li><strong>代价地图过滤模块：<code>keepout_zone_launch.py</code>、<code>speed_zone_launch.py</code></strong></li>
+<li><strong>核心规划控制模块：<code>navigation_launch.py</code></strong></li>
+</ol>
+<h3 id="2-2-1-组件容器节点：component-container"><a href="#2-2-1-组件容器节点：component-container" class="headerlink" title="2.2.1.组件容器节点：component_container"></a>2.2.1.组件容器节点：<code>component_container</code></h3><p>Nav2支持两种运行模式：</p>
+<ul>
+<li><strong>组建化运行模式 Composition</strong> ：基于ROS2的Composition机制，允许在运行时将多个独立的节点（组件）动态加载到同一个操作系统进程中执行，以此降低系统资源开销并实现高效的进程内通信；</li>
+<li><strong>独立进程运行模式 Standalone</strong>：每个节点拥有独立的进程、DDS 参与者（Participant）和线程池，内存占用高；</li>
+</ul>
+<p><code>component_container</code>就是组件容器节点，本质就是一个宿主进程，承担进程入口、资源调度和通信底座的职责。为了支持<strong>组件化运行</strong>和<strong>独立进程运行</strong>两种模式，Nav2的子模块都提供了<strong>动态库(插件)</strong> 和 <strong>可执行程序</strong>两种版本的接口。使用哪一种模式运行由用户配置<code>use_composition</code>决定，默认为开启状态，默认节点名称为<code>nav2_container</code>。</p>
+<h3 id="2-1-2-生命周期管理节点：nav2-lifecycle-manager"><a href="#2-1-2-生命周期管理节点：nav2-lifecycle-manager" class="headerlink" title="2.1.2.生命周期管理节点：nav2_lifecycle_manager"></a>2.1.2.生命周期管理节点：<code>nav2_lifecycle_manager</code></h3><p>Nav2依赖多个节点（导航栈节点）的协同工作的，而<code>nav2_lifecycle_manager</code>就是Nav2用于统一管理这些节点的，负责按严格顺序统一控制所有导航和服务器的生命周期状态转换并实时监控它们的状态。<br>关于Nav2生命周期管理节点的介绍可以参考另一篇文章：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/nasupo/p/24039440" title="Nav2生命周期管理节点: nav2_lifecycle_manager">Nav2生命周期管理节点: nav2_lifecycle_manager</a></p>
+<p>相关的代码主要在下面的函数中实现：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">launch_lifecycle_manager</span>(<span class="params">context</span>) &#123;...&#125;</span><br></pre></td></tr></table></figure>
+<p>其工作内容是：</p>
+<ol>
+<li>函数首先根据launch参数确定了被管理的生命周期节点清单<code>node_names</code>，并将该清单作为字符串数组的形式添加到了已有的Nav2参数配置文件<code>nav2_params.yaml</code>中（同时还添加了<code>autostart</code>和<code>use_sim_time</code>参数）。</li>
+<li>然后，根据use_composition配置确定<code>nav2_lifecycle_manager</code>节点是组建化运行模式（  Composition）还是独立进程运行模式（Standalone），并返回创建<code>nav2_lifecycle_manager</code>节点的方法（注意不是启动）。</li>
+</ol>
+<p>其中<code>node_names</code>包含了Nav2的所有核心导航栈功能模块，也就是后面要介绍的<strong>感知定位相关模块、代价地图过滤模块以及核心规划控制模块</strong>。</p>
+<h3 id="2-1-3-感知定位相关模块：slam-launch-py、localization-launch-py"><a href="#2-1-3-感知定位相关模块：slam-launch-py、localization-launch-py" class="headerlink" title="2.1.3.感知定位相关模块：slam_launch.py、localization_launch.py"></a>2.1.3.感知定位相关模块：<code>slam_launch.py</code>、<code>localization_launch.py</code></h3><p>感知定位模块提供了两种互斥的工作模式：</p>
+<ul>
+<li>在线 SLAM 模式（slam_launch.py）</li>
+<li>已知地图定位模式（localization_launch.py）</li>
+</ul>
+<p>launch参数的<code>use_localization</code>、<code>slam</code>、<code>serve_static_map</code>的配置确定了最终使用那种工作模式，将三个参数的组合结果整理成真值表如下：</p>
+<table>
+<thead>
+<tr>
+<th>use_localization</th>
+<th>slam</th>
+<th>serve_static_map</th>
+<th>相关节点</th>
+<th>工作模式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>false</td>
+<td>任意</td>
+<td>任意</td>
+<td>无</td>
+<td>纯盲走、局部避障、或完全由外部系统接管</td>
+</tr>
+<tr>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+<td>- amcl</td>
+<td>地图由外部节点动态发布，Nav2 仅负责运行 AMCL 定位</td>
+</tr>
+<tr>
+<td>true</td>
+<td>false</td>
+<td>true</td>
+<td>- amcl<br>- map_sever</td>
+<td>【最常用】加载已有静态地图进行已知环境导航</td>
+</tr>
+<tr>
+<td>true</td>
+<td>true</td>
+<td>任意</td>
+<td>- slam_toolbox</td>
+<td>边建图边导航（Online SLAM）</td>
+</tr>
+</tbody></table>
+<p>表格中的相关节点，是指Nav2感知定位阶段常用的节点（或功能包），其介绍如下：</p>
+<ul>
+<li>amcl: 基于粒子滤波的自适应蒙特卡洛定位</li>
+<li>map_server: 加载、保存及发布静态栅格地图</li>
+<li>slam_toolbox: 同步定位与建图（SLAM）及终身地图维护</li>
+</ul>
+<h3 id="2-1-4-代价地图过滤模块：keepout-zone-launch-py、speed-zone-launch-py"><a href="#2-1-4-代价地图过滤模块：keepout-zone-launch-py、speed-zone-launch-py" class="headerlink" title="2.1.4.代价地图过滤模块：keepout_zone_launch.py、speed_zone_launch.py"></a>2.1.4.代价地图过滤模块：<code>keepout_zone_launch.py</code>、<code>speed_zone_launch.py</code></h3><p>该模块为可选功能，分为两大功能：</p>
+<ul>
+<li><strong>禁行区（keepout_zone_launch.py）</strong>：当 use_keepout_zones &#x3D;&#x3D; True 时启动，加载禁行区掩码地图（keepout_mask），防止机器人进入特定区域。</li>
+<li><strong>限速区（speed_zone_launch.py）</strong>：当 use_speed_zones &#x3D;&#x3D; True 时启动，加载限速掩码地图（speed_mask），使机器人在特定区域自动降速。</li>
+</ul>
+<h3 id="2-1-5-核心规划控制模块：navigation-launch-py"><a href="#2-1-5-核心规划控制模块：navigation-launch-py" class="headerlink" title="2.1.5.核心规划控制模块：navigation_launch.py"></a>2.1.5.核心规划控制模块：<code>navigation_launch.py</code></h3><p>该模块是整个导航栈的大脑，无条件启动。包括了加载规划器（Planner）、控制器（Controller）、行为树导航器（BT Navigator）、恢复行为（Behaviors）、平滑器（Smoother）等核心服务器。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://example.com/2026/12/22/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/" data-id="cmxycytv7000191njf95vep9i" data-title="Nav2的启动流程" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/12/22/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Newer</strong>
+      <div class="article-nav-title">
+        
+          Nav2生命周期管理节点:nav2_lifecycle_manager
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/12/22/%E4%BD%BF%E7%94%A8Hexo%20+%20github%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BA%E9%9D%99%E6%80%81%E5%8D%9A%E5%AE%A2/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">使用Hexo + github搭建个人静态博客</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+
+  
+    
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archives</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/">Nav2生命周期管理节点:nav2_lifecycle_manager</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/">Nav2的启动流程</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/%E4%BD%BF%E7%94%A8Hexo%20+%20github%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BA%E9%9D%99%E6%80%81%E5%8D%9A%E5%AE%A2/">使用Hexo + github搭建个人静态博客</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 John Doe<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
