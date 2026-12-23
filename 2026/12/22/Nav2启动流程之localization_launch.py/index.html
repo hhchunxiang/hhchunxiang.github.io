@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>Nav2启动流程之localization_launch.py | HuangChunxiang&#39;s Blog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="该launch文件主要启动了两个节点：  map_server amcl  1.nav2_lifecycle_manager管理节点1234567def get_lifecycle_nodes(context):    lifecycle_nodes &#x3D; []    if LaunchConfigAsBool(&#x27;serve_static_map&#x27;).perform(contex">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Nav2启动流程之localization_launch.py">
+<meta property="og:url" content="http://example.com/2026/12/22/Nav2%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B%E4%B9%8Blocalization_launch.py/index.html">
+<meta property="og:site_name" content="HuangChunxiang&#39;s Blog">
+<meta property="og:description" content="该launch文件主要启动了两个节点：  map_server amcl  1.nav2_lifecycle_manager管理节点1234567def get_lifecycle_nodes(context):    lifecycle_nodes &#x3D; []    if LaunchConfigAsBool(&#x27;serve_static_map&#x27;).perform(contex">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-22T14:31:14.731Z">
+<meta property="article:modified_time" content="2026-12-22T15:14:45.275Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="HuangChunxiang's Blog" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">HuangChunxiang&#39;s Blog</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Search"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Search"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://example.com"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-Nav2启动流程之localization_launch.py" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/22/Nav2%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B%E4%B9%8Blocalization_launch.py/" class="article-date">
+  <time class="dt-published" datetime="2026-12-22T14:31:14.731Z" itemprop="datePublished">2026-12-22</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      Nav2启动流程之localization_launch.py
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>该launch文件主要启动了两个节点：</p>
+<ul>
+<li><code>map_server</code></li>
+<li><code>amcl</code></li>
+</ul>
+<h2 id="1-nav2-lifecycle-manager管理节点"><a href="#1-nav2-lifecycle-manager管理节点" class="headerlink" title="1.nav2_lifecycle_manager管理节点"></a>1.<code>nav2_lifecycle_manager</code>管理节点</h2><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">get_lifecycle_nodes</span>(<span class="params">context</span>):</span><br><span class="line">    lifecycle_nodes = []</span><br><span class="line">    <span class="keyword">if</span> LaunchConfigAsBool(<span class="string">&#x27;serve_static_map&#x27;</span>).<span class="title function_ invoke__">perform</span>(context) == <span class="string">&#x27;True&#x27;</span>:</span><br><span class="line">        lifecycle_nodes.<span class="title function_ invoke__">append</span>(<span class="string">&#x27;map_server&#x27;</span>)</span><br><span class="line">    <span class="keyword">if</span> LaunchConfigAsBool(<span class="string">&#x27;use_localization&#x27;</span>).<span class="title function_ invoke__">perform</span>(context) == <span class="string">&#x27;True&#x27;</span>:</span><br><span class="line">        lifecycle_nodes.<span class="title function_ invoke__">append</span>(<span class="string">&#x27;amcl&#x27;</span>)</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">tuple</span>(lifecycle_nodes)</span><br></pre></td></tr></table></figure>
+<ul>
+<li><code>serve_static_map</code>为真时，才需要管理<code>map_server</code>节点；</li>
+<li><code>use_localization</code>为真时，才需要管理<code>amcl</code>节点；</li>
+</ul>
+<h2 id="2-节点启动"><a href="#2-节点启动" class="headerlink" title="2.节点启动"></a>2.节点启动</h2><p>这里贴出相关的代码，简单总结如下：</p>
+<ul>
+<li>分别提供了独立进程运行<code>load_nodes</code>和组件容器运行<code>load_composable_nodes</code>两种模式的启动入口。</li>
+<li><code>serve_static_map</code>和<code>use_localization</code>参数分别决定的是否拉起<code>map_server</code>和<code>amcl</code>节点。</li>
+<li><code>map_server</code>节点的启动配置中，还加了一个<code>EqualsSubstitution</code>实现判断launch启动命令行中是否带<code>map</code>配置的逻辑，其目的是为了优先使用用户命令行方式给出的<code>map</code>参数。如果用户命令行没有指定<code>map</code>参数，就使用Nav2的<code>nav2_params.yaml</code>配置文件里指定的参数值。</li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br></pre></td><td class="code"><pre><span class="line"></span><br><span class="line">load_nodes = GroupAction(</span><br><span class="line">    condition=IfCondition(PythonExpression([<span class="string">&#x27;not &#x27;</span>, use_composition])),</span><br><span class="line">    actions=[</span><br><span class="line">        PushROSNamespace(namespace),</span><br><span class="line">        SetParameter(<span class="string">&#x27;use_sim_time&#x27;</span>, use_sim_time),</span><br><span class="line">        Node(</span><br><span class="line">            condition=IfCondition(</span><br><span class="line">                AndSubstitution(</span><br><span class="line">                    serve_static_map,</span><br><span class="line">                    EqualsSubstitution(LaunchConfiguration(<span class="string">&#x27;map&#x27;</span>), <span class="string">&#x27;&#x27;</span>),</span><br><span class="line">                )</span><br><span class="line">            ),</span><br><span class="line">            package=<span class="string">&#x27;nav2_map_server&#x27;</span>,</span><br><span class="line">            executable=<span class="string">&#x27;map_server&#x27;</span>,</span><br><span class="line">            name=<span class="string">&#x27;map_server&#x27;</span>,</span><br><span class="line">            output=<span class="string">&#x27;screen&#x27;</span>,</span><br><span class="line">            respawn=use_respawn,</span><br><span class="line">            respawn_delay=<span class="number">2.0</span>,</span><br><span class="line">            parameters=[configured_params],</span><br><span class="line">            arguments=[<span class="string">&#x27;--ros-args&#x27;</span>, <span class="string">&#x27;--log-level&#x27;</span>, log_level],</span><br><span class="line">            remappings=remappings,</span><br><span class="line">        ),</span><br><span class="line">        Node(</span><br><span class="line">            condition=IfCondition(</span><br><span class="line">                AndSubstitution(</span><br><span class="line">                    serve_static_map,</span><br><span class="line">                    NotEqualsSubstitution(LaunchConfiguration(<span class="string">&#x27;map&#x27;</span>), <span class="string">&#x27;&#x27;</span>),</span><br><span class="line">                )</span><br><span class="line">            ),</span><br><span class="line">            package=<span class="string">&#x27;nav2_map_server&#x27;</span>,</span><br><span class="line">            executable=<span class="string">&#x27;map_server&#x27;</span>,</span><br><span class="line">            name=<span class="string">&#x27;map_server&#x27;</span>,</span><br><span class="line">            output=<span class="string">&#x27;screen&#x27;</span>,</span><br><span class="line">            respawn=use_respawn,</span><br><span class="line">            respawn_delay=<span class="number">2.0</span>,</span><br><span class="line">            parameters=[configured_params, &#123;<span class="string">&#x27;yaml_filename&#x27;</span>: map_yaml_file&#125;],</span><br><span class="line">            arguments=[<span class="string">&#x27;--ros-args&#x27;</span>, <span class="string">&#x27;--log-level&#x27;</span>, log_level],</span><br><span class="line">            remappings=remappings,</span><br><span class="line">        ),</span><br><span class="line">        Node(</span><br><span class="line">            condition=IfCondition(use_localization),</span><br><span class="line">            package=<span class="string">&#x27;nav2_amcl&#x27;</span>,</span><br><span class="line">            executable=<span class="string">&#x27;amcl&#x27;</span>,</span><br><span class="line">            name=<span class="string">&#x27;amcl&#x27;</span>,</span><br><span class="line">            output=<span class="string">&#x27;screen&#x27;</span>,</span><br><span class="line">            respawn=use_respawn,</span><br><span class="line">            respawn_delay=<span class="number">2.0</span>,</span><br><span class="line">            parameters=[configured_params],</span><br><span class="line">            arguments=[<span class="string">&#x27;--ros-args&#x27;</span>, <span class="string">&#x27;--log-level&#x27;</span>, log_level],</span><br><span class="line">            remappings=remappings,</span><br><span class="line">        ),</span><br><span class="line">    ],</span><br><span class="line">)</span><br><span class="line"><span class="comment"># LoadComposableNode for map server twice depending if we should use the</span></span><br><span class="line"><span class="comment"># value of map from a CLI or launch default or user defined value in the</span></span><br><span class="line"><span class="comment"># yaml configuration file. They are separated since the conditions</span></span><br><span class="line"><span class="comment"># currently only work on the LoadComposableNodes commands and not on the</span></span><br><span class="line"><span class="comment"># ComposableNode node function itself</span></span><br><span class="line">load_composable_nodes = GroupAction(</span><br><span class="line">    condition=IfCondition(use_composition),</span><br><span class="line">    actions=[</span><br><span class="line">        PushROSNamespace(namespace),</span><br><span class="line">        SetParameter(<span class="string">&#x27;use_sim_time&#x27;</span>, use_sim_time),</span><br><span class="line">        LoadComposableNodes(</span><br><span class="line">            target_container=container_name_full,</span><br><span class="line">            condition=IfCondition(</span><br><span class="line">                AndSubstitution(</span><br><span class="line">                    serve_static_map,</span><br><span class="line">                    EqualsSubstitution(LaunchConfiguration(<span class="string">&#x27;map&#x27;</span>), <span class="string">&#x27;&#x27;</span>),</span><br><span class="line">                )</span><br><span class="line">            ),</span><br><span class="line">            composable_node_descriptions=[</span><br><span class="line">                ComposableNode(</span><br><span class="line">                    package=<span class="string">&#x27;nav2_map_server&#x27;</span>,</span><br><span class="line">                    plugin=<span class="string">&#x27;nav2_map_server::MapServer&#x27;</span>,</span><br><span class="line">                    name=<span class="string">&#x27;map_server&#x27;</span>,</span><br><span class="line">                    parameters=[configured_params],</span><br><span class="line">                    remappings=remappings,</span><br><span class="line">                    extra_arguments=[&#123;<span class="string">&#x27;use_intra_process_comms&#x27;</span>: use_intra_process_comms&#125;],</span><br><span class="line">                ),</span><br><span class="line">            ],</span><br><span class="line">        ),</span><br><span class="line">        LoadComposableNodes(</span><br><span class="line">            target_container=container_name_full,</span><br><span class="line">            condition=IfCondition(</span><br><span class="line">                AndSubstitution(</span><br><span class="line">                    serve_static_map,</span><br><span class="line">                    NotEqualsSubstitution(LaunchConfiguration(<span class="string">&#x27;map&#x27;</span>), <span class="string">&#x27;&#x27;</span>),</span><br><span class="line">                )</span><br><span class="line">            ),</span><br><span class="line">            composable_node_descriptions=[</span><br><span class="line">                ComposableNode(</span><br><span class="line">                    package=<span class="string">&#x27;nav2_map_server&#x27;</span>,</span><br><span class="line">                    plugin=<span class="string">&#x27;nav2_map_server::MapServer&#x27;</span>,</span><br><span class="line">                    name=<span class="string">&#x27;map_server&#x27;</span>,</span><br><span class="line">                    parameters=[</span><br><span class="line">                        configured_params,</span><br><span class="line">                        &#123;<span class="string">&#x27;yaml_filename&#x27;</span>: map_yaml_file&#125;,</span><br><span class="line">                    ],</span><br><span class="line">                    remappings=remappings,</span><br><span class="line">                    extra_arguments=[&#123;<span class="string">&#x27;use_intra_process_comms&#x27;</span>: use_intra_process_comms&#125;],</span><br><span class="line">                ),</span><br><span class="line">            ],</span><br><span class="line">        ),</span><br><span class="line">        LoadComposableNodes(</span><br><span class="line">            condition=IfCondition(use_localization),</span><br><span class="line">            target_container=container_name_full,</span><br><span class="line">            composable_node_descriptions=[</span><br><span class="line">                ComposableNode(</span><br><span class="line">                    package=<span class="string">&#x27;nav2_amcl&#x27;</span>,</span><br><span class="line">                    plugin=<span class="string">&#x27;nav2_amcl::AmclNode&#x27;</span>,</span><br><span class="line">                    name=<span class="string">&#x27;amcl&#x27;</span>,</span><br><span class="line">                    parameters=[configured_params],</span><br><span class="line">                    remappings=remappings,</span><br><span class="line">                    extra_arguments=[&#123;<span class="string">&#x27;use_intra_process_comms&#x27;</span>: use_intra_process_comms&#125;],</span><br><span class="line">                ),</span><br><span class="line">            ],</span><br><span class="line">        ),</span><br><span class="line">    ],</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://example.com/2026/12/22/Nav2%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B%E4%B9%8Blocalization_launch.py/" data-id="cmxzwoba20000ewnjg2yf2o1z" data-title="Nav2启动流程之localization_launch.py" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/2026/12/22/Nav2%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B%E4%B9%8Bslam_launch.py/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">Nav2启动流程之slam_launch.py</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+
+  
+    
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archives</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B%E4%B9%8Blocalization_launch.py/">Nav2启动流程之localization_launch.py</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B%E4%B9%8Bslam_launch.py/">Nav2启动流程之slam_launch.py</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/">Nav2生命周期管理节点:nav2_lifecycle_manager</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/">Nav2的启动流程</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/%E4%BD%BF%E7%94%A8Hexo%20+%20github%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BA%E9%9D%99%E6%80%81%E5%8D%9A%E5%AE%A2/">使用Hexo + github搭建个人静态博客</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 John Doe<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

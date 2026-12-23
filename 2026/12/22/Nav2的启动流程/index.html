@@ -6,16 +6,16 @@
   
   <title>Nav2的启动流程 | HuangChunxiang&#39;s Blog</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="本文主要通过解读Nav2启动的入口文件bringup_launch.py梳理Nav2的启动流程。 1.各模块之间的关系Nav2启动的总入口为nav2_bringup包中的bringup_launch.py文件，该文件会再将用到的各子模块拉起来。一张图概括它们的关系: 2.bringup_launch.py解读2.1. launch文件支持的参数说明bringup_launch.py文件定义了一些参">
+  <meta name="description" content="本文主要通过解读Nav2启动的入口文件bringup_launch.py梳理Nav2的启动流程。 1.各模块之间的关系Nav2启动的总入口为nav2_bringup包中的bringup_launch.py文件，该文件会再将用到的各子模块拉起来。一张图简单总结了launch文件、ROS2节点之间的关系: 首先，入口文件bringup_launch.py启动了两个基础ROS2节点：  componen">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Nav2的启动流程">
 <meta property="og:url" content="http://example.com/2026/12/22/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/index.html">
 <meta property="og:site_name" content="HuangChunxiang&#39;s Blog">
-<meta property="og:description" content="本文主要通过解读Nav2启动的入口文件bringup_launch.py梳理Nav2的启动流程。 1.各模块之间的关系Nav2启动的总入口为nav2_bringup包中的bringup_launch.py文件，该文件会再将用到的各子模块拉起来。一张图概括它们的关系: 2.bringup_launch.py解读2.1. launch文件支持的参数说明bringup_launch.py文件定义了一些参">
+<meta property="og:description" content="本文主要通过解读Nav2启动的入口文件bringup_launch.py梳理Nav2的启动流程。 1.各模块之间的关系Nav2启动的总入口为nav2_bringup包中的bringup_launch.py文件，该文件会再将用到的各子模块拉起来。一张图简单总结了launch文件、ROS2节点之间的关系: 首先，入口文件bringup_launch.py启动了两个基础ROS2节点：  componen">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="http://example.com/images/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/nav2_launch.png">
 <meta property="article:published_time" content="2026-12-22T06:47:36.777Z">
-<meta property="article:modified_time" content="2026-12-22T07:01:15.612Z">
+<meta property="article:modified_time" content="2026-12-23T08:28:39.249Z">
 <meta property="article:author" content="John Doe">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="http://example.com/images/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/nav2_launch.png">
@@ -98,8 +98,24 @@
     <div class="e-content article-entry" itemprop="articleBody">
       
         <p>本文主要通过解读Nav2启动的入口文件<code>bringup_launch.py</code>梳理Nav2的启动流程。</p>
-<h1 id="1-各模块之间的关系"><a href="#1-各模块之间的关系" class="headerlink" title="1.各模块之间的关系"></a>1.各模块之间的关系</h1><p>Nav2启动的总入口为<code>nav2_bringup</code>包中的<code>bringup_launch.py</code>文件，该文件会再将用到的各子模块拉起来。一张图概括它们的关系:<br><img src="/../images/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/nav2_launch.png" alt="nav2_launch"></p>
-<h1 id="2-bringup-launch-py解读"><a href="#2-bringup-launch-py解读" class="headerlink" title="2.bringup_launch.py解读"></a>2.<code>bringup_launch.py</code>解读</h1><h2 id="2-1-launch文件支持的参数说明"><a href="#2-1-launch文件支持的参数说明" class="headerlink" title="2.1. launch文件支持的参数说明"></a>2.1. launch文件支持的参数说明</h2><p><code>bringup_launch.py</code>文件定义了一些参数，可供用户调用时进行配置。整理如下：</p>
+<h1 id="1-各模块之间的关系"><a href="#1-各模块之间的关系" class="headerlink" title="1.各模块之间的关系"></a>1.各模块之间的关系</h1><p>Nav2启动的总入口为<code>nav2_bringup</code>包中的<code>bringup_launch.py</code>文件，该文件会再将用到的各子模块拉起来。一张图简单总结了launch文件、ROS2节点之间的关系:<br><img src="/../images/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/nav2_launch.png" alt="nav2_launch"></p>
+<p>首先，入口文件<code>bringup_launch.py</code>启动了两个基础ROS2节点：</p>
+<ol>
+<li><strong><code>component_container</code>组件组合容器节点</strong>：作为基础设施，实现了将多个Nav2依赖的节点统一加载到一个进程中运行的模式。用户可以选择是否启用该模式。</li>
+<li><strong><code>nav2_lifecycle_manager</code>生命周期管理节点</strong>：负责导航栈状态统一调度，实现了按严格顺序统一控制导航栈的生命周期状态转换并实时监控它们的状态。</li>
+</ol>
+<p>然后，<code>bringup_launch.py</code>通过调用相关launch文件，启动Nav2导航栈节点。这些文件是：</p>
+<ol>
+<li><strong>感知定位相关模块：<code>slam_launch.py</code>、<code>localization_launch.py</code></strong>。</li>
+<li><strong>代价地图过滤模块：<code>keepout_zone_launch.py</code>、<code>speed_zone_launch.py</code></strong>。</li>
+<li><strong>核心规划控制模块：<code>navigation_launch.py</code></strong>。</li>
+</ol>
+<p>这些launch文件中的节点具有如下特点：</p>
+<ul>
+<li>大部分节点会根据<code>use_composition</code>配置，决定是否使用组件容器模式启动，如图中红色虚线内部节点；少部分不参考<code>use_composition</code>，默认使用独立进程启动，如：<code>map_saver_server</code>和<code>sync_slam_toolbox_node</code>。</li>
+<li>大部分节点都提供了<code>nav2_lifecycle_manager</code>来作为生命周期管理的接口，如图中蓝色虚线内部节点；少部分不依赖<code>nav2_lifecycle_manager</code>的托管，如：<code>sync_slam_toolbox_node</code>。</li>
+</ul>
+<h1 id="2-bringup-launch-py解读"><a href="#2-bringup-launch-py解读" class="headerlink" title="2.bringup_launch.py解读"></a>2.<code>bringup_launch.py</code>解读</h1><h2 id="2-1-launch文件支持的参数说明"><a href="#2-1-launch文件支持的参数说明" class="headerlink" title="2.1. launch文件支持的参数说明"></a>2.1. launch文件支持的参数说明</h2><p>首先我们整理一下该launch文件支持的参数，用户可以在调用launch文件时根据实际场景需要调整参数。整理如下：</p>
 <table>
 <thead>
 <tr>
@@ -218,7 +234,7 @@
 <td>Whether to enable speed zones or not <br>是否加载限速区域，当机器人驶入指定区域时，自动通过&#x2F;speed_limit话题下发最高速度限制</td>
 </tr>
 </tbody></table>
-<p>几个隐性参数：</p>
+<p>再来梳理几个隐性参数，这部分参数由代码自动产生，并添加到已有的参数清单中：</p>
 <table>
 <thead>
 <tr>
@@ -235,15 +251,7 @@
 <td>需要管理的生命周期节点名称列表。排列顺序即为系统启动和激活的先后顺序</td>
 </tr>
 </tbody></table>
-<h2 id="2-2-各子模块的启动"><a href="#2-2-各子模块的启动" class="headerlink" title="2.2.各子模块的启动"></a>2.2.各子模块的启动</h2><p><code>bringup_launch.py</code>启动的子模块具体有：</p>
-<ol>
-<li><strong>组件容器节点：<code>component_container</code></strong></li>
-<li><strong>生命周期管理节点：<code>nav2_lifecycle_manager</code></strong></li>
-<li><strong>感知定位相关模块：<code>slam_launch.py</code>、<code>localization_launch.py</code></strong></li>
-<li><strong>代价地图过滤模块：<code>keepout_zone_launch.py</code>、<code>speed_zone_launch.py</code></strong></li>
-<li><strong>核心规划控制模块：<code>navigation_launch.py</code></strong></li>
-</ol>
-<h3 id="2-2-1-组件容器节点：component-container"><a href="#2-2-1-组件容器节点：component-container" class="headerlink" title="2.2.1.组件容器节点：component_container"></a>2.2.1.组件容器节点：<code>component_container</code></h3><p>Nav2支持两种运行模式：</p>
+<h2 id="2-2-子模块的启动流程"><a href="#2-2-子模块的启动流程" class="headerlink" title="2.2.子模块的启动流程"></a>2.2.子模块的启动流程</h2><h3 id="2-2-1-组件容器节点：component-container"><a href="#2-2-1-组件容器节点：component-container" class="headerlink" title="2.2.1.组件容器节点：component_container"></a>2.2.1.组件容器节点：<code>component_container</code></h3><p>Nav2支持两种运行模式：</p>
 <ul>
 <li><strong>组建化运行模式 Composition</strong> ：基于ROS2的Composition机制，允许在运行时将多个独立的节点（组件）动态加载到同一个操作系统进程中执行，以此降低系统资源开销并实现高效的进程内通信；</li>
 <li><strong>独立进程运行模式 Standalone</strong>：每个节点拥有独立的进程、DDS 参与者（Participant）和线程池，内存占用高；</li>
@@ -270,7 +278,8 @@
 <th>use_localization</th>
 <th>slam</th>
 <th>serve_static_map</th>
-<th>相关节点</th>
+<th>涉及launch文件</th>
+<th>涉及节点</th>
 <th>工作模式</th>
 </tr>
 </thead>
@@ -278,6 +287,7 @@
 <td>false</td>
 <td>任意</td>
 <td>任意</td>
+<td>localization_launch.py</td>
 <td>无</td>
 <td>纯盲走、局部避障、或完全由外部系统接管</td>
 </tr>
@@ -285,6 +295,7 @@
 <td>true</td>
 <td>false</td>
 <td>false</td>
+<td>localization_launch.py</td>
 <td>- amcl</td>
 <td>地图由外部节点动态发布，Nav2 仅负责运行 AMCL 定位</td>
 </tr>
@@ -292,6 +303,7 @@
 <td>true</td>
 <td>false</td>
 <td>true</td>
+<td>localization_launch.py</td>
 <td>- amcl<br>- map_sever</td>
 <td>【最常用】加载已有静态地图进行已知环境导航</td>
 </tr>
@@ -299,11 +311,12 @@
 <td>true</td>
 <td>true</td>
 <td>任意</td>
+<td>slam_launch.py</td>
 <td>- slam_toolbox</td>
 <td>边建图边导航（Online SLAM）</td>
 </tr>
 </tbody></table>
-<p>表格中的相关节点，是指Nav2感知定位阶段常用的节点（或功能包），其介绍如下：</p>
+<p>表格中的“涉及节点”，是指参与实现该“工作模式”的相关节点，其介绍如下：</p>
 <ul>
 <li>amcl: 基于粒子滤波的自适应蒙特卡洛定位</li>
 <li>map_server: 加载、保存及发布静态栅格地图</li>
@@ -319,7 +332,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="http://example.com/2026/12/22/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/" data-id="cmxycytv7000191njf95vep9i" data-title="Nav2的启动流程" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      <a data-url="http://example.com/2026/12/22/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/" data-id="cmxzwobah0003ewnj262f0rlw" data-title="Nav2的启动流程" class="article-share-link"><span class="fa fa-share">Share</span></a>
       
       
       
@@ -377,6 +390,14 @@
     <h3 class="widget-title">Recent Posts</h3>
     <div class="widget">
       <ul>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B%E4%B9%8Blocalization_launch.py/">Nav2启动流程之localization_launch.py</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B%E4%B9%8Bslam_launch.py/">Nav2启动流程之slam_launch.py</a>
+          </li>
         
           <li>
             <a href="/2026/12/22/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/">Nav2生命周期管理节点:nav2_lifecycle_manager</a>
