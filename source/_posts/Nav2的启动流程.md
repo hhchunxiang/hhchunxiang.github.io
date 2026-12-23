@@ -3,11 +3,26 @@ title: Nav2的启动流程
 ---
 本文主要通过解读Nav2启动的入口文件`bringup_launch.py`梳理Nav2的启动流程。
 # 1.各模块之间的关系
-Nav2启动的总入口为`nav2_bringup`包中的`bringup_launch.py`文件，该文件会再将用到的各子模块拉起来。一张图概括它们的关系:
+Nav2启动的总入口为`nav2_bringup`包中的`bringup_launch.py`文件，该文件会再将用到的各子模块拉起来。一张图简单总结了launch文件、ROS2节点之间的关系:
 ![nav2_launch](../images/Nav2的启动流程/nav2_launch.png)
+
+首先，入口文件`bringup_launch.py`启动了两个基础ROS2节点：
+1. **`component_container`组件组合容器节点**：作为基础设施，实现了将多个Nav2依赖的节点统一加载到一个进程中运行的模式。用户可以选择是否启用该模式。
+2. **`nav2_lifecycle_manager`生命周期管理节点**：负责导航栈状态统一调度，实现了按严格顺序统一控制导航栈的生命周期状态转换并实时监控它们的状态。
+
+然后，`bringup_launch.py`通过调用相关launch文件，启动Nav2导航栈节点。这些文件是：
+1. **感知定位相关模块：`slam_launch.py`、`localization_launch.py`**。
+2. **代价地图过滤模块：`keepout_zone_launch.py`、`speed_zone_launch.py`**。
+3. **核心规划控制模块：`navigation_launch.py`**。
+
+这些launch文件中的节点具有如下特点：
+- 大部分节点会根据`use_composition`配置，决定是否使用组件容器模式启动，如图中红色虚线内部节点；少部分不参考`use_composition`，默认使用独立进程启动，如：`map_saver_server`和`sync_slam_toolbox_node`。
+- 大部分节点都提供了`nav2_lifecycle_manager`来作为生命周期管理的接口，如图中蓝色虚线内部节点；少部分不依赖`nav2_lifecycle_manager`的托管，如：`sync_slam_toolbox_node`。
+
 # 2.`bringup_launch.py`解读
+
 ## 2.1. launch文件支持的参数说明
-`bringup_launch.py`文件定义了一些参数，可供用户调用时进行配置。整理如下：
+首先我们整理一下该launch文件支持的参数，用户可以在调用launch文件时根据实际场景需要调整参数。整理如下：
 | 名称  | 类型  | 默认值  | 含义  |
 | ------------ | ------------ | ------------ | ------------ |
 |  namespace | string  | empty | Top-level namespace <br>顶层命名空间  |
@@ -29,19 +44,12 @@ Nav2启动的总入口为`nav2_bringup`包中的`bringup_launch.py`文件，该�
 |  use_keepout_zones |  bool |  true |   Whether to enable keepout zones or not<br>是否加载禁行区域掩码图，在代价地图中生成虚拟墙或高代价区域，禁止或限制机器人驶入特定区域 |
 |  use_speed_zones |  bool  |  true |  Whether to enable speed zones or not <br>是否加载限速区域，当机器人驶入指定区域时，自动通过/speed_limit话题下发最高速度限制 |
 
-几个隐性参数：
+再来梳理几个隐性参数，这部分参数由代码自动产生，并添加到已有的参数清单中：
 | 名称  | 类型  | 默认值  | 含义  |
 | ------------ | ------------ | ------------ | ------------ |
 |   node_names | list[string]  |  info |  需要管理的生命周期节点名称列表。排列顺序即为系统启动和激活的先后顺序|
 
-## 2.2.各子模块的启动
-`bringup_launch.py`启动的子模块具体有：
-1. **组件容器节点：`component_container`**
-2. **生命周期管理节点：`nav2_lifecycle_manager`**
-3. **感知定位相关模块：`slam_launch.py`、`localization_launch.py`**
-4. **代价地图过滤模块：`keepout_zone_launch.py`、`speed_zone_launch.py`**
-5. **核心规划控制模块：`navigation_launch.py`**
-
+## 2.2.子模块的启动流程
 ### 2.2.1.组件容器节点：`component_container`
 Nav2支持两种运行模式：
 - **组建化运行模式 Composition** ：基于ROS2的Composition机制，允许在运行时将多个独立的节点（组件）动态加载到同一个操作系统进程中执行，以此降低系统资源开销并实现高效的进程内通信；
@@ -67,14 +75,14 @@ def launch_lifecycle_manager(context) {...}
 * 已知地图定位模式（localization_launch.py）
 
 launch参数的`use_localization`、`slam`、`serve_static_map`的配置确定了最终使用那种工作模式，将三个参数的组合结果整理成真值表如下：
-| use_localization | slam | serve_static_map | 相关节点 | 工作模式 |
-|---|---|---|---|---|
-| false | 任意 | 任意 | 无 | 纯盲走、局部避障、或完全由外部系统接管 |
-| true | false | false | - amcl| 地图由外部节点动态发布，Nav2 仅负责运行 AMCL 定位 |
-| true | false | true | - amcl<br>- map_sever| 【最常用】加载已有静态地图进行已知环境导航 |
-| true | true | 任意 | - slam_toolbox| 边建图边导航（Online SLAM） |
+| use_localization | slam | serve_static_map | 涉及launch文件 | 涉及节点 | 工作模式 |
+|---|---|---|---|---|---|
+| false | 任意 | 任意 | localization_launch.py | 无 | 纯盲走、局部避障、或完全由外部系统接管 |
+| true | false | false | localization_launch.py | - amcl| 地图由外部节点动态发布，Nav2 仅负责运行 AMCL 定位 |
+| true | false | true | localization_launch.py | - amcl<br>- map_sever| 【最常用】加载已有静态地图进行已知环境导航 |
+| true | true | 任意 | slam_launch.py | - slam_toolbox| 边建图边导航（Online SLAM） |
 
-表格中的相关节点，是指Nav2感知定位阶段常用的节点（或功能包），其介绍如下：
+表格中的“涉及节点”，是指参与实现该“工作模式”的相关节点，其介绍如下：
 * amcl: 基于粒子滤波的自适应蒙特卡洛定位
 * map_server: 加载、保存及发布静态栅格地图
 * slam_toolbox: 同步定位与建图（SLAM）及终身地图维护
