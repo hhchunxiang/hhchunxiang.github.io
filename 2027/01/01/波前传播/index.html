@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>波前传播算法介绍 Wavefront Propagation | HuangChunxiang&#39;s Blog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="1.什么是波前传播？波前传播算法也被称为草火算法（Brushfire Algorithm） 或者 网格传播算法（Grid Propagation），在机器人二维栅格地图导航中，可以用该算法快速计算地图中每个自由网格点到目标点（或目标路径）的最短距离（曼哈顿距离）。下面我们分别以一个目标点和一条目标路径两种场景介绍波前传播执行流程。对示例中使用到的栅格地图作如下说明：  每个栅格地图内部都有一个值，">
+<meta property="og:type" content="article">
+<meta property="og:title" content="波前传播算法介绍 Wavefront Propagation">
+<meta property="og:url" content="http://example.com/2027/01/01/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/index.html">
+<meta property="og:site_name" content="HuangChunxiang&#39;s Blog">
+<meta property="og:description" content="1.什么是波前传播？波前传播算法也被称为草火算法（Brushfire Algorithm） 或者 网格传播算法（Grid Propagation），在机器人二维栅格地图导航中，可以用该算法快速计算地图中每个自由网格点到目标点（或目标路径）的最短距离（曼哈顿距离）。下面我们分别以一个目标点和一条目标路径两种场景介绍波前传播执行流程。对示例中使用到的栅格地图作如下说明：  每个栅格地图内部都有一个值，">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.1.png">
+<meta property="og:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.1.d.png">
+<meta property="og:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.2.png">
+<meta property="og:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.2.d.png">
+<meta property="og:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.3.png">
+<meta property="og:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.3.d.png">
+<meta property="og:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.4.png">
+<meta property="og:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/2.1.png">
+<meta property="og:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/2.1.d.png">
+<meta property="og:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/2.2.png">
+<meta property="og:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/2.2.d.png">
+<meta property="og:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/2.4.png">
+<meta property="article:published_time" content="2027-01-01T12:15:28.802Z">
+<meta property="article:modified_time" content="2027-01-01T14:31:48.066Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.1.png">
+  
+    <link rel="alternate" href="/atom.xml" title="HuangChunxiang's Blog" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">HuangChunxiang&#39;s Blog</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Search"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Search"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://example.com"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-波前传播" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2027/01/01/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/" class="article-date">
+  <time class="dt-published" datetime="2027-01-01T12:15:28.802Z" itemprop="datePublished">2027-01-01</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      波前传播算法介绍 Wavefront Propagation
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h2 id="1-什么是波前传播？"><a href="#1-什么是波前传播？" class="headerlink" title="1.什么是波前传播？"></a>1.什么是波前传播？</h2><p>波前传播算法也被称为<strong>草火算法（Brushfire Algorithm）</strong> 或者 <strong>网格传播算法（Grid Propagation）</strong>，在机器人二维栅格地图导航中，可以用该算法快速计算地图中每个自由网格点到目标点（或目标路径）的最短距离（<strong>曼哈顿距离</strong>）。<br>下面我们分别以一个目标点和一条目标路径两种场景介绍波前传播执行流程。<br>对示例中使用到的栅格地图作如下说明：</p>
+<ol>
+<li>每个栅格地图内部都有一个值，用于表示从该栅格到目标栅格的距离（曼哈顿距离，只能按上下左右4个方向移动）；</li>
+<li>黑色填充的栅格为障碍物，属于不可通行区域，算法不会关注这些栅格；灰色填充栅格为未计算距离值的自由区域，其距离初始值为无穷大，算法将会计算这些栅格的正确距离值。</li>
+</ol>
+<p>另外，计算过程使用到一个先进先出队列（FIFO），示例中会将该队列同步展示出来。</p>
+<h2 id="1-波前传播实现流程"><a href="#1-波前传播实现流程" class="headerlink" title="1.波前传播实现流程"></a>1.波前传播实现流程</h2><ul>
+<li><strong>步骤一</strong>：将目标点（或目标路径）的距离值设置为0,并将其放入队列。</li>
+<li><strong>步骤二</strong>：从队列中取出一个栅格，读取其距离值d。检查它上下左右4邻域的栅格，如果相邻栅格不是障碍物，且距离值大于<code>d+1</code>，就把相邻栅格的距离值更新为<code>d+1</code>，并将这个栅格放入队列中。</li>
+<li><strong>步骤三</strong>：重复<strong>步骤二</strong>，直至队列为空，并结束算法。</li>
+</ul>
+<h2 id="3-示例一：一个目标点"><a href="#3-示例一：一个目标点" class="headerlink" title="3.示例一：一个目标点"></a>3.示例一：一个目标点</h2><ul>
+<li>(1) 将目标点栅格<code>5E</code>的距离值设置为0，并将其放入队列中。栅格地图如下：<br><img src="/../images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.1.png" alt="栅格地图"><br>处理队列如下：<br><img src="/../images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.1.d.png" alt="处理队列"></li>
+<li>(2) 从队列中取出一个栅格，检查并更新其4领域栅格的距离值，并将这些领域也放入队列中。<br>由于此时队列中就只有目标点<code>5E</code>，它的4个领域：<code>4E</code>，<code>5F</code>，<code>6E</code>，<code>5D</code>都满足<code>+1</code>的条件，更新领域的距离值后，栅格地图如下：<br><img src="/../images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.2.png" alt="栅格地图"><br>队列这边，<code>5E</code>被移出队列，<code>4E</code>，<code>5F</code>，<code>6E</code>，<code>5D</code>依次入队列（这里基于地图顺时针的顺序将栅格地图放入队列，目的是便于读者理解，实际入队列的顺序并不影响算法结果）：<br><img src="/../images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.2.d.png" alt="处理队列"></li>
+<li>(3) 重复步骤<code>（2）</code>，直至队列为空。<br>现在队列中已经有4个元素，移出一个<code>5E</code>，根据步骤<code>（2）</code>对<code>5E</code>的邻域进行距离值更新后，得到如下栅格地图和处理队列：<br><img src="/../images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.3.png" alt="栅格地图"><br>队列这边，同样把最前面的<code>4E</code>移出队列，三个邻域栅格<code>4D</code>，<code>3E</code>，<code>4F</code>依次入队列<br><img src="/../images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.3.d.png" alt="处理队列"></li>
+</ul>
+<p>继续重复步骤<code>（2）</code>，直至所有自由栅格的距离值全部更新（也就是当对列为空时），就得到了如下栅格地图：<br><img src="/../images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/1.4.png" alt="栅格地图"><br>可以看到，除了障碍物栅格，其它自由栅格到达目标点的距离值都已经填写了正确值。</p>
+<h2 id="4-示例二：一条目标路径"><a href="#4-示例二：一条目标路径" class="headerlink" title="4.示例二：一条目标路径"></a>4.示例二：一条目标路径</h2><p>目标路径，分别由栅格:<code>5A</code>,<code>4B</code>,<code>4C</code>,<code>3D</code>,<code>2E</code>,<code>2F</code>,<code>3G</code>共7个栅格组成。</p>
+<ul>
+<li>(1) 设置目标路径上所有栅格的距离值为0，并将他们全部放入队列中，栅格地图如下：<br><img src="/../images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/2.1.png" alt="栅格地图"><br>处理队列如下：<br><img src="/../images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/2.1.d.png" alt="处理队列"></li>
+<li>(2) 从队列中取出一个栅格，检查并更新其4领域栅格的距离值，并将这些领域也放入队列中。<br>当前队列最前面的栅格是<code>5A</code>，将其移出队列，并更新其领域栅格，处理后栅格地图和队列状态如下：<br><img src="/../images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/2.2.png" alt="栅格地图"><br>处理队列如下：<br><img src="/../images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/2.2.d.png" alt="处理队列"></li>
+<li>(3) 重复步骤<code>（2）</code>，直至队列为空。最终得到下面的栅格地图：<br><img src="/../images/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/2.4.png" alt="栅格地图"><br>每一个栅格内部标注的距离值就是从该栅格到路径最短的距离。</li>
+</ul>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://example.com/2027/01/01/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/" data-id="cmyd3f22u000592njfrs6aobq" data-title="波前传播算法介绍 Wavefront Propagation" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/2026/12/22/Nav2%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B%E4%B9%8Blocalization_launch.py/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">Nav2启动流程之localization_launch.py</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+
+  
+    
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archives</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2027/01/">January 2027</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2027/01/01/%E6%B3%A2%E5%89%8D%E4%BC%A0%E6%92%AD/">波前传播算法介绍 Wavefront Propagation</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B%E4%B9%8Blocalization_launch.py/">Nav2启动流程之localization_launch.py</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B%E4%B9%8Bslam_launch.py/">Nav2启动流程之slam_launch.py</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86%E8%8A%82%E7%82%B9:nav2_lifecycle_manager/">Nav2生命周期管理节点:nav2_lifecycle_manager</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/22/Nav2%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/">Nav2的启动流程</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2027 John Doe<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
